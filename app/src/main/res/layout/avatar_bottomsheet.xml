@@ -23,10 +23,32 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/drag_handle" />
 
+        <TextView
+            android:id="@+id/nicknameTextView2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="5dp"
+            android:text="Choose an Avatar"
+            android:textAlignment="center"
+            android:textColor="@color/material_dynamic_neutral_variant50"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <GridView
+            android:id="@+id/gridViewAvatars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:horizontalSpacing="16dp"
+            android:numColumns="3"
+            android:padding="16dp"
+            android:verticalSpacing="16dp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
 
             <TextView
                 android:id="@+id/nicknameTextView3"
@@ -57,27 +79,6 @@
                 android:textColor="#000000" />
 
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/nicknameTextView2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="5dp"
-            android:text="Choose an Avatar"
-            android:textAlignment="center"
-            android:textColor="@color/material_dynamic_neutral_variant50"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <GridView
-            android:id="@+id/gridViewAvatars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:horizontalSpacing="16dp"
-            android:numColumns="3"
-            android:padding="16dp"
-            android:verticalSpacing="16dp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

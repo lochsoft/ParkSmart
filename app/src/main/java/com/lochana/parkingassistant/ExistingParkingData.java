@@ -9,12 +9,13 @@ public class ExistingParkingData {
     private String availability;
     private String price;
     private int rating;
-    private String description;
-    private String documentId;
+    private String description, nickName, imgUrl;
+    private String documentId, lastUpdatedBy;
     private boolean type;
 
     public ExistingParkingData(String name, double latitude, double longitude, String availability,
-                               String price, int rating, String description, String documentId, boolean type) {
+                               String price, int rating, String description, String documentId, boolean type,
+                               String nickName, String imgUrl, String lastUpdatedBy) {
         this.name = name;
         this.latitude = latitude;
         this.longitude = longitude;
@@ -24,6 +25,9 @@ public class ExistingParkingData {
         this.description = description;
         this.documentId = documentId;
         this.type = type;
+        this.nickName = nickName;
+        this.imgUrl = imgUrl;
+        this.lastUpdatedBy = lastUpdatedBy;
 
         Log.d("ExistingParkingData", name + " " + latitude + " " + longitude + " " + availability + " " + price + " " + rating + " " + description);
     }
@@ -41,6 +45,9 @@ public class ExistingParkingData {
     public boolean getType() {
         return type;
     }
+    public String getNickName() {return nickName;}
+    public String getImgUrl() {return imgUrl;}
+    public String getLastUpdatedBy() {return lastUpdatedBy;}
 
     // Optional: Setters if you want it to be mutable
 }

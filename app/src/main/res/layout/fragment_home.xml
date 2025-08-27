@@ -44,8 +44,6 @@
             android:paddingStart="25dp"
             android:queryHint="Search location"
             android:shadowColor="@color/material_dynamic_neutral30"
-            android:textColor="@color/material_dynamic_neutral40"
-            android:textColorHint="@color/material_dynamic_neutral30"
             android:textSize="16sp" />
 
         <LinearLayout
@@ -62,64 +60,73 @@
                 android:orientation="vertical"
                 android:visibility="visible">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/all_parks_btn"
-                    android:layout_width="55dp"
-                    android:layout_height="65dp"
-                    android:layout_gravity="bottom|end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
                     android:layout_marginEnd="15dp"
                     android:elevation="8dp"
-                    android:foreground="@drawable/all_parking"
-                    android:foregroundGravity="center"
-                    app:cornerRadius="35dp" />
+                    android:padding="20dp"
+                    android:text="All Parkings"
+                    app:cornerRadius="35dp"
+                    app:icon="@drawable/all_parking"
+                    app:iconGravity="textStart"
+                    app:iconSize="19dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/locate_user4"
-                    android:layout_width="55dp"
-                    android:layout_height="65dp"
-                    android:layout_gravity="bottom|end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
                     android:layout_marginEnd="15dp"
                     android:elevation="8dp"
-                    android:foreground="@drawable/right_arrow_6150"
-                    android:foregroundGravity="center"
-                    android:foregroundTint="#FAFAFA"
-                    app:cornerRadius="35dp" />
+                    android:padding="20dp"
+                    android:text="Nearest"
+                    app:cornerRadius="35dp"
+                    app:icon="@drawable/right_arrow_6150"
+                    app:iconSize="16dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/add_new_parking_place_button"
-                    android:layout_width="55dp"
-                    android:layout_height="65dp"
-                    android:layout_gravity="bottom|end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
                     android:layout_marginEnd="15dp"
                     android:elevation="8dp"
-                    android:foreground="@drawable/baseline_add_location_24"
-                    android:foregroundGravity="center"
                     android:foregroundTint="#FAFAFA"
-                    app:cornerRadius="35dp" />
+                    android:padding="20dp"
+                    android:text="Add New"
+                    app:cornerRadius="35dp"
+                    app:icon="@drawable/baseline_add_location_24"
+                    app:iconSize="20dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/refreshBtn"
-                    android:layout_width="match_parent"
-                    android:layout_height="65dp"
-                    android:layout_gravity="bottom|end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
                     android:layout_marginEnd="15dp"
-                    android:elevation="8dp"
-                    android:foreground="@drawable/refresh"
-                    android:foregroundGravity="center"
                     android:foregroundTint="#FAFAFA"
-                    app:cornerRadius="35dp" />
+                    android:padding="20dp"
+                    android:text="Refresh"
+                    app:cornerRadius="35dp"
+                    app:icon="@drawable/refresh"
+                    app:iconSize="18dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/locate_user"
-                    android:layout_width="55dp"
-                    android:layout_height="65dp"
-                    android:layout_gravity="bottom|end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
                     android:layout_marginEnd="15dp"
                     android:elevation="8dp"
-                    android:foreground="@drawable/current_location"
-                    android:foregroundGravity="center"
                     android:foregroundTint="#FAFAFA"
-                    app:cornerRadius="35dp" />
+                    android:padding="20dp"
+                    android:text="Locate me"
+                    app:cornerRadius="35dp"
+                    app:icon="@drawable/current_location"
+                    app:iconSize="20dp" />
 
             </LinearLayout>
 

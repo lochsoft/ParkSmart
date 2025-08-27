@@ -1,10 +1,9 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/material_dynamic_neutral90" /> <!-- Light grey background -->
+    <solid android:color="@color/topLayoutBackground" />
     <corners android:radius="26dp" /> <!-- Rounded corners -->
     <padding android:left="8dp"
         android:top="8dp"
         android:right="8dp"
         android:bottom="8dp" />
-
 </shape>

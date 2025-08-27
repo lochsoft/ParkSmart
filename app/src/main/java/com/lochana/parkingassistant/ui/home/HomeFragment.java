@@ -15,6 +15,8 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
@@ -22,6 +24,7 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+//import android.content.res.Configuration;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -33,7 +36,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
+import org.osmdroid.tileprovider.tilesource.ITileSource;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
@@ -50,6 +55,7 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.lochana.parkingassistant.AppDatabase;
@@ -69,10 +75,15 @@ import com.lochana.parkingassistant.RouteDrawer;
 import com.lochana.parkingassistant.addNewLocation;
 import com.lochana.parkingassistant.ParkingLocationHelper; // Import the helper class
 
+import org.osmdroid.views.overlay.TilesOverlay;
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import android.app.Application;
+import com.cloudinary.android.MediaManager;
+import java.util.HashMap;
 
 public class HomeFragment extends Fragment implements MapEventsReceiver { // Implement MapEventsReceiver
 
@@ -82,7 +93,7 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
     private Button addNewLocationBtn, nav_btn, layerChanger;
     private FirebaseFirestore db;
     private addNewLocation addNewLocation;
-    private Button userLocateBtn, nearestParkingBtn, allParksBtn, saveCurrentSpot;
+    private Button userLocateBtn, nearestParkingBtn, allParksBtn, saveCurrentSpot, fabMain;
     private List<Location> locations;
     private static final BoundingBox SRI_LANKA_BOUNDS = new BoundingBox(
             6.804, 79.902, 6.797, 79.895 // Sri Lanka bounding box
@@ -94,12 +105,14 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
     private LocationOverlayManager locationOverlayManager;
     private TextView distanceBanner;
     private GeoPoint selectedDestination; // To store the selected location
-    private boolean isMenuOpen = false;
+    private boolean isMenuOpen = true;
     private Polygon userAccuracyCircle;
     private int currentLayer;
     private boolean isFollowingUser = true;
     private GeofencingClient geofencingClient;
     private PendingIntent geofencePendingIntent;
+    private LinearLayout fabMenu;
+    private Animation rotateOpen, rotateClose, menuOpen, menuClose;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -114,12 +127,12 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
         nearestParkingBtn = root.findViewById(R.id.locate_user4);
         allParksBtn = root.findViewById(R.id.all_parks_btn);
         saveCurrentSpot = root.findViewById(R.id.saveCurrentSpot);
-        Button mainFab = root.findViewById(R.id.controlBtn);
+        fabMain = root.findViewById(R.id.controlBtn);
         Button refreshBtn = root.findViewById(R.id.refreshBtn);
         layerChanger = root.findViewById(R.id.layerChangeBtn);
         currentLayer = 0;
 
-        // bottom buttons
+        // fab menu buttons
         Button locateUserBtn = root.findViewById(R.id.locate_user2);
         Button addParkingBtn = root.findViewById(R.id.add_new_parking_place_button2);
         Button nearestParkBtn = root.findViewById(R.id.locate_user3);
@@ -174,11 +187,23 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
         saveCurrentSpot.setOnClickListener(v -> saveMyCurrentSpot(userMarker.getPosition()));
 
         // handle button menu
-        LinearLayout fabMenu = root.findViewById(R.id.btnMenu);
+        fabMenu = root.findViewById(R.id.btnMenu);
 
-        mainFab.setOnClickListener(v -> {
-            toggleFabMenu(fabMenu, mainFab, isMenuOpen, org.osmdroid.library.R.drawable.sharp_add_black_36, org.osmdroid.library.R.drawable.sharp_remove_black_36);
-            isMenuOpen = !isMenuOpen;
+//        mainFab.setOnClickListener(v -> {
+//            toggleFabMenu(fabMenu, mainFab, isMenuOpen, org.osmdroid.library.R.drawable.sharp_add_black_36, org.osmdroid.library.R.drawable.sharp_remove_black_36);
+//            isMenuOpen = !isMenuOpen;
+//        });
+        rotateOpen = AnimationUtils.loadAnimation(requireContext(), R.anim.rotate_open);
+        rotateClose = AnimationUtils.loadAnimation(requireContext(), R.anim.rotate_close);
+        menuOpen = AnimationUtils.loadAnimation(requireContext(), R.anim.menu_open);
+        menuClose = AnimationUtils.loadAnimation(requireContext(), R.anim.menu_close);
+
+        // Set click listener for main FAB
+        fabMain.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                toggleMenu();
+            }
         });
 
         // refresh btn logic
@@ -194,8 +219,23 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                 mapView.invalidate();
             }
         });
-
         return root;
+    }
+
+    private void toggleMenu() {
+        if (isMenuOpen) {
+            // Close menu
+            fabMenu.startAnimation(menuClose);
+            fabMain.startAnimation(rotateClose);
+            fabMenu.setVisibility(View.GONE);
+            isMenuOpen = false;
+        } else {
+            // Open menu
+            fabMenu.setVisibility(View.VISIBLE);
+            fabMenu.startAnimation(menuOpen);
+            fabMain.startAnimation(rotateOpen);
+            isMenuOpen = true;
+        }
     }
 
     // advance search function
@@ -205,7 +245,7 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
         View dialogView = inflater.inflate(R.layout.search_dialog, null);
         bottomSheetDialog.setContentView(dialogView);
 
-// Initialize your views
+        // Initialize your views
         Chip checkPlenty = dialogView.findViewById(R.id.checkPlenty);
         Chip checkLimited = dialogView.findViewById(R.id.checkLimited);
         Chip checkNoSpace = dialogView.findViewById(R.id.checkNoSpace);
@@ -213,13 +253,13 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
         Button btnSearch = dialogView.findViewById(R.id.searchBtn2);
         RecyclerView recyclerResults = dialogView.findViewById(R.id.recyclerResults);
 
-// Show the dialog
+        // Show the dialog
         bottomSheetDialog.show();
 
-// Set up RecyclerView layout manager
+        // Set up RecyclerView layout manager
         recyclerResults.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-// Set search button click listener
+        // Set search button click listener
         btnSearch.setOnClickListener(v -> {
             // Build your filter list
             List<String> selectedAvailabilities = new ArrayList<>();
@@ -246,21 +286,6 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                     .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                     .show();
         });
-    }
-
-    // handle the button menu
-    private void toggleFabMenu(View fabMenu, Button mainFab, boolean isMenuOpen, int openIconRes, int closeIconRes) {
-        if (!isMenuOpen) {
-            fabMenu.setVisibility(View.VISIBLE);
-            fabMenu.setAlpha(0f);
-            fabMenu.animate().alpha(1f).setDuration(200).start();
-            mainFab.setForeground(ContextCompat.getDrawable(requireContext(), closeIconRes));
-        } else {
-            fabMenu.animate().alpha(0f).setDuration(200).withEndAction(() -> {
-                fabMenu.setVisibility(View.GONE);
-            }).start();
-            mainFab.setForeground(ContextCompat.getDrawable(requireContext(), openIconRes));
-        }
     }
 
     // save current parking spot
@@ -347,7 +372,9 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                                 String description = document.getString("description");
                                 boolean type = Boolean.TRUE.equals(document.getBoolean("type"));
                                 String user = document.getString("user");
-                                String nickName = document.getString("userName");
+                                String nickName = document.getString("addedUserName");
+                                String imgUrl = document.getString("imgUrl");
+                                String lastUpdatedBy = document.getString("lastUpdatedBy");
 
                                 if (description == null) {
                                     description = "No description available";
@@ -355,7 +382,8 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
 
                                 Log.d("FirestoreData", "Name: " + name + ", Lat: " + latitude + ", Lon: " + longitude);
 
-                                Location location = new Location(name, latitude, longitude, availability, rating, price, document.getId(), description, type, user, nickName);
+                                Location location = new Location(name, latitude, longitude, availability, rating,
+                                        price, document.getId(), description, type, user, nickName, imgUrl, lastUpdatedBy);
                                 // add location names to list
                                 locations.add(location);
 
@@ -383,6 +411,8 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                                     boolean type = true; // or use `entity.type` if you saved this as a field
                                     String user = entity.user;
                                     String nickName = entity.user;
+                                    String imgUrl = "";
+                                    String lastUpdatedBy = "";
 
                                     if (description == null) {
                                         description = "No description available";
@@ -391,7 +421,8 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                                     Log.d("LocalData", "Name: " + name + ", Lat: " + latitude + ", Lon: " + longitude);
 
                                     // binding privet parking details to locations adapter
-                                    Location location = new Location(name, latitude, longitude, availability, rating, price, null, description, type, user, nickName);
+                                    Location location = new Location(name, latitude, longitude, availability, rating,
+                                            price, null, description, type, user, nickName, imgUrl, lastUpdatedBy);
                                     locations.add(location);
 
                                     // 👉 Add Geofence for this location
@@ -457,14 +488,6 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
             int apiAvailable = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(requireContext());
             Log.d("Geofence", "Google Play Services status: " + apiAvailable);
 
-//            if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
-//                    ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-//                ActivityCompat.requestPermissions(requireActivity(),
-//                        new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION},
-//                        1001);
-//                return;
-//            }
-
             if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                 Log.d("Geofence", "Permission not granted");
                 return;
@@ -524,11 +547,36 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
                     }
                 }
             });
-
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        nightModeCheck(); // update map tile source for light/dark mode
+    }
+
+    private void nightModeCheck() {
+        int nightModeFlags = getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+
+        boolean isNight = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+
+        TilesOverlay tilesOverlay = mapView.getOverlayManager().getTilesOverlay();
+
+        if (isNight) {
+            // Apply inversion filter for dark mode
+            tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS);
+        } else {
+            // Remove inversion filter in light mode
+            tilesOverlay.setColorFilter(null);
+        }
+
+        mapView.invalidate(); // refresh map
+    }
+
 
     /**
      * Configures the map settings.
@@ -538,29 +586,53 @@ public class HomeFragment extends Fragment implements MapEventsReceiver { // Imp
         Configuration.getInstance().setUserAgentValue(requireContext().getPackageName());
         Configuration.getInstance().load(requireContext(), PreferenceManager.getDefaultSharedPreferences(requireContext()));
 
-        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        nightModeCheck();
+        //mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
+
         // Create and add the rotation gesture overlay
         RotationGestureOverlay rotationGestureOverlay = new RotationGestureOverlay(mapView);
         rotationGestureOverlay.setEnabled(true);
         mapView.getOverlays().add(rotationGestureOverlay);
 
             layerChanger.setOnClickListener(v -> {
-                // Cycle between tile sources
-                if (currentLayer == 0) {
-                    mapView.setTileSource(TileSourceFactory.USGS_SAT);
-                    currentLayer = 1;
-                } else if (currentLayer == 1) {
-                    mapView.setTileSource(TileSourceFactory.DEFAULT_TILE_SOURCE);
-                    currentLayer = 2;
-                } else {
-                    mapView.setTileSource(TileSourceFactory.MAPNIK);
-                    currentLayer = 0;
+                TilesOverlay tilesOverlay = mapView.getOverlayManager().getTilesOverlay();
+
+                switch (currentLayer) {
+                    case 0:
+                        tilesOverlay.setColorFilter(null); // remove any inversion
+                        mapView.setTileSource(TileSourceFactory.USGS_SAT);
+                        currentLayer = 1;
+                        Toast.makeText(requireContext(), "Satellite", Toast.LENGTH_SHORT).show();
+                        break;
+
+                    case 1:
+                        tilesOverlay.setColorFilter(null);
+                        mapView.setTileSource(TileSourceFactory.DEFAULT_TILE_SOURCE);
+                        currentLayer = 2;
+                        Toast.makeText(requireContext(), "Default", Toast.LENGTH_SHORT).show();
+                        break;
+
+                    case 2:
+                        mapView.setTileSource(TileSourceFactory.DEFAULT_TILE_SOURCE); // keep default tiles
+                        tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS); // apply inversion
+                        currentLayer = 3;
+                        Toast.makeText(requireContext(), "Dark Mode", Toast.LENGTH_SHORT).show();
+                        break;
+
+                    default:
+                        tilesOverlay.setColorFilter(null);
+                        mapView.setTileSource(TileSourceFactory.MAPNIK);
+                        currentLayer = 0;
+                        Toast.makeText(requireContext(), "Default", Toast.LENGTH_SHORT).show();
+                        break;
                 }
+
                 mapView.invalidate(); // Refresh map
             });
 
-        if (locationHelper.checkLocationPermission()) {
+
+            if (locationHelper.checkLocationPermission()) {
             locateUser();
         } else {
             locationHelper.requestLocationPermission(this, LOCATION_PERMISSION_REQUEST_CODE);

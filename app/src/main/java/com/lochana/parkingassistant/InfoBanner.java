@@ -17,22 +17,8 @@ public class InfoBanner extends InfoWindow {
             @Override
             public void onClick(View v) {
                 close();
-            }});
-//        MapEventsOverlay eventsOverlay = new MapEventsOverlay(new MapEventsReceiver() {
-//            @Override
-//            public boolean singleTapConfirmedHelper(GeoPoint p) {
-//                InfoWindow.closeAllInfoWindowsOn(mapView);
-//                return true;
-//            }
-//
-//            @Override
-//            public boolean longPressHelper(GeoPoint p) {
-//                return false;
-//            }
-//        });
-
-        //mapView.getOverlays().add(eventsOverlay);
-
+            }
+        });
     }
 
     @Override

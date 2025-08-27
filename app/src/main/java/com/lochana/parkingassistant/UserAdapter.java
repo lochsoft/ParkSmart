@@ -1,5 +1,6 @@
 package com.lochana.parkingassistant;
 
+import android.content.res.Resources;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -80,10 +81,15 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
 
         /// set user avatr in the leaderboard
         if (user.getAvatar() != null) {
-            holder.avatarImageView.setImageResource(user.getAvatar().intValue());
+            try {
+                holder.avatarImageView.setImageResource(user.getAvatar().intValue());
+            } catch (Resources.NotFoundException e) {
+                Log.e("UserAdapter", "Invalid drawable resource ID: " + user.getAvatar(), e);
+                //holder.avatarImageView.setImageResource(R.drawable.default_avatar); // Fallback
+            }
         } else {
-           // holder.avatarImageView.setImageResource(R.drawable.default_avatar);  // fallback avatar
-            Log.d("Contributions", "Avatar not found");
+            //holder.avatarImageView.setImageResource(R.drawable.default_avatar); // Fallback
+            Log.d("UserAdapter", "Avatar is null for user: " + user.getNickname());
         }
     }
 

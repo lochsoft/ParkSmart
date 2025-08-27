@@ -131,7 +131,11 @@ public class ContributionsFragment extends Fragment {
                     if (documentSnapshot.exists()) {
                         Long avatarResId = documentSnapshot.getLong("avatar");
                         if (avatarResId != null) {
-                            avatarImageView.setImageResource(avatarResId.intValue());
+                            try {
+                                avatarImageView.setImageResource(avatarResId.intValue());
+                            }catch(Exception e){
+                                Log.d("Contributions", "Avatar not found");
+                            }
                         }
                     }
                 })

@@ -19,7 +19,6 @@ public class User {
         public int getPoints() { return points; }
         public String getEmail() { return email; }
         public Long getRank() { return rank; }
-
         public void setRank(Long rankValue) {
             this.rank = rankValue;
         }

@@ -7,10 +7,11 @@ public class Location {
     private String availability;
     private Integer rating;
     private double price;
-    private String documentid;
+    private String documentid, imgUrl, lastUpdatedBy;
     private boolean type;
 
-    public Location(String name, double latitude, double longitude, String availability, Integer rating, double price, String documentid, String description, boolean type, String user, String nickName) {
+    public Location(String name, double latitude, double longitude, String availability, Integer rating, double price,
+                    String documentid, String description, boolean type, String user, String nickName, String imgUrl, String lastUpdatedBy) {
         this.name = name;
         this.latitude = latitude;
         this.longitude = longitude;
@@ -22,6 +23,8 @@ public class Location {
         this.type = type;
         this.user = user;
         this.nickName = nickName;
+        this.imgUrl = imgUrl;
+        this.lastUpdatedBy = lastUpdatedBy;
     }
 
     public String getName() {
@@ -65,5 +68,11 @@ public class Location {
     }
     public String getNickName() {
         return nickName;
+    }
+    public String getImgUrl() {
+        return imgUrl;
+    }
+    public String getLastUpdatedBy() {
+        return lastUpdatedBy;
     }
 }
